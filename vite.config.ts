@@ -1,4 +1,5 @@
-import { defineConfig, type Plugin } from 'vite';
+import { type Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -29,5 +30,6 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   base: '/Collage/',
+  test: { include: ['tests/**/*.test.ts'] },
   plugins: [preact(), serviceWorker()],
 });
