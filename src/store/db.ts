@@ -9,7 +9,14 @@ function db() {
       req.result.createObjectStore('projects', { keyPath: 'id' });
       req.result.createObjectStore('blobs');
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      // iOS trennt die Verbindung gelegentlich im Hintergrund
+      req.result.onclose = req.result.onversionchange = () => {
+        req.result.close();
+        opened = undefined;
+      };
+      resolve(req.result);
+    };
     req.onerror = () => {
       opened = undefined;
       reject(req.error);
@@ -18,6 +25,15 @@ function db() {
 }
 
 async function run<T>(store: 'projects' | 'blobs', mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  try {
+    return await once(store, mode, fn);
+  } catch {
+    opened = undefined;
+    return once(store, mode, fn);
+  }
+}
+
+async function once<T>(store: 'projects' | 'blobs', mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const d = await db();
   return new Promise<T>((resolve, reject) => {
     const tx = d.transaction(store, mode);

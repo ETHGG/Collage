@@ -28,7 +28,7 @@ type Gesture =
   | { kind: 'none' }
   | { kind: 'cell'; id: string; start: Pt; at: Pt; moved: boolean; pan: boolean; fx: number; fy: number }
   | { kind: 'pinch'; id: string; dist: number; mid: Pt; zoom: number; fx: number; fy: number }
-  | { kind: 'divider'; split: string; index: number; row: boolean; last: Pt; length: number }
+  | { kind: 'divider'; split: string; index: number; row: boolean; start: Pt; last: Pt; length: number; moved: boolean }
   | { kind: 'text'; id: string; start: Pt; x: number; y: number };
 
 const px = (v: number) => `${v}px`;
@@ -181,12 +181,12 @@ export function EditorCanvas(props: Props) {
       return;
     }
     const pan = e.altKey || e.shiftKey || e.button === 2;
-    const reach = e.pointerType === 'mouse' ? 7 : 16;
+    const smallest = Math.min(...layout.cells.map((c) => Math.min(c.rect.w, c.rect.h)));
+    const reach = Math.min(e.pointerType === 'mouse' ? 7 : 16, smallest / 5);
     const distance = (r: Rect) => Math.hypot(Math.max(r.x - pt.x, 0, pt.x - r.x - r.w), Math.max(r.y - pt.y, 0, pt.y - r.y - r.h));
     const divider = pan ? undefined : layout.dividers.filter((d) => distance(d.rect) <= reach).sort((a, b) => distance(a.rect) - distance(b.rect))[0];
     if (divider) {
-      props.edit.begin();
-      gesture.current = { kind: 'divider', split: divider.split.id, index: divider.index, row: divider.split.dir === 'row', last: pt, length: divider.length };
+      gesture.current = { kind: 'divider', split: divider.split.id, index: divider.index, row: divider.split.dir === 'row', start: pt, last: pt, length: divider.length, moved: false };
       return;
     }
     const c = cellAt(pt);
@@ -203,6 +203,11 @@ export function EditorCanvas(props: Props) {
       const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       applyView(g.id, (g.zoom * Math.hypot(a.x - b.x, a.y - b.y)) / g.dist, g.fx, g.fy, mid.x - g.mid.x, mid.y - g.mid.y);
     } else if (g.kind === 'divider') {
+      if (!g.moved) {
+        if (Math.hypot(pt.x - g.start.x, pt.y - g.start.y) < 6) return;
+        g.moved = true;
+        props.edit.begin();
+      }
       const delta = (g.row ? pt.x - g.last.x : pt.y - g.last.y) / g.length;
       g.last = pt;
       props.edit.change((proj) => ({ ...proj, edited: true, tree: moveDivider(proj.tree, g.split, g.index, delta) }));
@@ -238,6 +243,13 @@ export function EditorCanvas(props: Props) {
       return;
     }
     if (g.kind === 'divider' || g.kind === 'text') props.edit.end();
+    if (g.kind === 'divider' && !g.moved && !cancelled) {
+      const c = cellAt(g.start);
+      if (c) {
+        props.onSelectText(null);
+        props.onSelect(props.selected === c.leaf.id ? null : c.leaf.id);
+      }
+    }
     if (g.kind === 'cell') {
       if (g.pan && g.moved) props.edit.end();
       else if (!cancelled && !g.moved) {
@@ -268,9 +280,7 @@ export function EditorCanvas(props: Props) {
     const c = cellAt(point(e));
     if (!c) return;
     e.preventDefault();
-    props.edit.begin();
     applyView(c.leaf.id, c.leaf.crop.zoom * Math.exp(-e.deltaY * 0.002), c.leaf.crop.fx, c.leaf.crop.fy, 0, 0);
-    props.edit.end();
   };
 
   return (

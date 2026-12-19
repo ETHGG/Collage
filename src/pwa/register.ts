@@ -12,7 +12,9 @@ export function onUpdate(fn: () => void) {
 
 export function applyUpdate() {
   accepted = true;
-  waiting?.postMessage('skipWaiting');
+  // Ein anderer Tab kann die neue Version schon aktiviert haben
+  if (waiting?.state !== 'installed') return location.reload();
+  waiting.postMessage('skipWaiting');
 }
 
 export async function registerServiceWorker() {

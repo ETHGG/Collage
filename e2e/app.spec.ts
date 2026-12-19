@@ -272,3 +272,23 @@ test('Manifest, Symbole und Service Worker sind gültig; die App startet offline
   expect(cached).toBe(200);
   await context.setOffline(false);
 });
+
+test('Tipp am Zellrand wählt das Foto, schnelles Zurück speichert ein echtes Vorschaubild', async ({ page }) => {
+  await start(page);
+  await create(page, 'random', await makePhotos(page, [TALL, WIDE, TALL, WIDE]));
+  const c = (await cells(page))[0]!;
+  await page.mouse.click(c.x + c.w - 2, c.y + c.h / 2);
+  await expect(page.getByRole('slider', { name: 'Zoom' })).toBeVisible();
+  await page.getByRole('button', { name: 'Spiegeln' }).click();
+  await page.waitForTimeout(620);
+  await page.getByTestId('back').click();
+  const colors = () => page.locator('.thumb img').evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    const k = document.createElement('canvas');
+    k.width = k.height = 16;
+    const x = k.getContext('2d')!;
+    x.drawImage(img, 0, 0, 16, 16);
+    return new Set(x.getImageData(0, 0, 16, 16).data).size;
+  });
+  expect(await colors()).toBeGreaterThan(30);
+});

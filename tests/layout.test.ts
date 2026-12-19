@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { adapt, generate, quality, reshuffle } from '../src/layout/generate.ts';
+import { adapt, assign, generate, quality, reshuffle } from '../src/layout/generate.ts';
 import { parseTemplate, templatesFor } from '../src/layout/templates.ts';
-import { layoutRects, leaves, moveDivider, removeLeaf, split, leaf, photoAspect } from '../src/layout/tree.ts';
+import { addLeaf, layoutRects, leaves, moveDivider, removeLeaf, split, leaf, photoAspect } from '../src/layout/tree.ts';
 import { FORMATS, type Node, type PhotoInfo, type Style } from '../src/model/types.ts';
 
 const TALL: [number, number][] = [[3, 4], [2, 3], [3, 4], [9, 16]];
@@ -134,6 +134,25 @@ describe('Vorlagen und Bearbeiten', () => {
     expect(Math.min(...moved.ratios)).toBeGreaterThanOrEqual(0.08 - 1e-9);
     const rest = removeLeaf(s, s.kids[0]!.id) as typeof s;
     expect(rest.ratios).toEqual([0.5, 0.5]);
+  });
+
+  it('Filter wandern beim Neuzuordnen mit dem Foto', () => {
+    const list = photos(4, MIX);
+    const tree = assign(parseTemplate('r(1,1,1,1)'), list, 1000, 1000);
+    leaves(tree)[0]!.adjust = { filter: 'sepia', brightness: 0, contrast: 0, saturation: 0 };
+    const id = leaves(tree)[0]!.photo;
+    const next = assign(parseTemplate('c(1,1,1,1)') , list, 1000, 1000);
+    const moved = assign({ ...(tree as any), dir: 'col', kids: [...(tree as any).kids].reverse() }, list, 1000, 1000);
+    expect(leaves(moved).find((l) => l.photo === id)!.adjust.filter).toBe('sepia');
+    expect(leaves(moved).filter((l) => l.adjust.filter === 'sepia')).toHaveLength(1);
+    expect(leaves(next)).toHaveLength(4);
+  });
+
+  it('ein neues Foto teilt keine angepinnte Zelle', () => {
+    const tree = split('row', [leaf(), leaf()], [3, 1]);
+    leaves(tree)[0]!.pinned = true;
+    const next = addLeaf(tree, leaf(), 1000, 1000) as typeof tree;
+    expect(next.kids[0]!.id).toBe(tree.kids[0]!.id);
   });
 
   it('Seitenverhältnis berücksichtigt Drehung', () => {

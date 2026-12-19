@@ -22,7 +22,8 @@ function Sample({ filter, photo, thumbs, version }: { filter: string; photo: str
   return <canvas ref={ref} />;
 }
 
-export function FilterPanel({ project, edit, thumbs, version, selected }: { project: Project; edit: Edit; thumbs: Previews; version: number; selected: string | null }) {
+export function FilterPanel({ project, edit, previews, thumbs, version, selected }: { project: Project; edit: Edit; previews: Previews; thumbs: Previews; version: number; selected: string | null }) {
+  useEffect(() => () => void (previews.fast = false), []);
   const [scope, setScope] = useState<'all' | 'one'>(selected ? 'one' : 'all');
   const [tab, setTab] = useState<'filter' | 'tune'>('filter');
   useEffect(() => {
@@ -35,7 +36,7 @@ export function FilterPanel({ project, edit, thumbs, version, selected }: { proj
   const set = (patch: Partial<Adjust>) =>
     edit.change((p) => ({ ...p, tree: mapLeaves(p.tree, (l) => (scope === 'all' || l.id === selected ? { ...l, adjust: { ...l.adjust, ...patch } } : l)) }));
   const slider = (label: string, key: 'brightness' | 'contrast' | 'saturation') => (
-    <Slider label={label} min={-100} max={100} value={current[key]} onStart={edit.begin} onInput={(v) => set({ [key]: v })} onEnd={edit.end} />
+    <Slider label={label} min={-100} max={100} value={current[key]} onStart={() => { previews.fast = true; edit.begin(); }} onInput={(v) => set({ [key]: v })} onEnd={() => { previews.fast = false; edit.end(); }} />
   );
   const photo = target?.photo ?? all[0]?.photo;
   return (

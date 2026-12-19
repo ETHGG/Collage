@@ -52,7 +52,7 @@ export function TextPanel({ project, edit, selected, onSelect }: Props) {
       </div>
       <div class="strip swatches">
         <label class="swatch picker" aria-label="Eigene Textfarbe">
-          <input type="color" value={item.color} onInput={(e) => commit(patch({ color: e.currentTarget.value }))} />
+          <input type="color" value={item.color} onInput={(e) => edit.change(patch({ color: e.currentTarget.value }))} />
         </label>
         {COLORS.map((c) => (
           <button class="swatch" style={{ background: c }} aria-label={`Textfarbe ${c}`} aria-pressed={item.color === c} onClick={() => commit(patch({ color: c }))} />

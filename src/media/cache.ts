@@ -9,6 +9,8 @@ export class Previews {
   private loading = new Map<string, Promise<void>>();
   private filtered = new Map<string, { key: string; c: HTMLCanvasElement }>();
   private closed = false;
+  /** Während eines Reglers: verkleinert filtern, damit es flüssig bleibt. */
+  fast = false;
 
   constructor(private kind: 'prev' | 'thumb', private onLoad: () => void) {}
 
@@ -37,7 +39,8 @@ export class Previews {
       return undefined;
     }
     if (!adjust || isNeutral(adjust)) return img;
-    const key = JSON.stringify(adjust);
+    const s = this.fast ? Math.min(1, 360 / Math.max(img.w, img.h)) : 1;
+    const key = `${s}${JSON.stringify(adjust)}`;
     const slot = `${id}|${key}`;
     let hit = this.filtered.get(slot);
     if (!hit) {
@@ -48,8 +51,8 @@ export class Previews {
         free(this.filtered.get(k)!.c);
         this.filtered.delete(k);
       }
-      const c = canvas(img.w, img.h);
-      c.getContext('2d', { willReadFrequently: true })!.drawImage(img.src, 0, 0);
+      const c = canvas(img.w * s, img.h * s);
+      c.getContext('2d', { willReadFrequently: true })!.drawImage(img.src, 0, 0, c.width, c.height);
       filterCanvas(c, adjust);
       hit = { key, c };
       this.filtered.set(slot, hit);

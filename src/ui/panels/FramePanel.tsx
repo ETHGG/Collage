@@ -31,7 +31,7 @@ export function FramePanel({ project, edit, urls }: { project: Project; edit: Ed
       {tab === 'color' && (
         <div class="strip swatches">
           <label class="swatch picker" aria-label="Eigene Farbe">
-            <input type="color" value={look.background.type === 'color' ? look.background.color : '#ffffff'} onInput={(e) => pick({ type: 'color', color: e.currentTarget.value })} />
+            <input type="color" value={look.background.type === 'color' ? look.background.color : '#ffffff'} onInput={(e) => set({ background: { type: 'color', color: e.currentTarget.value } })} />
           </label>
           {COLORS.map((c) => (
             <button class="swatch" style={{ background: c }} aria-label={`Farbe ${c}`} aria-pressed={look.background.type === 'color' && look.background.color === c} onClick={() => pick({ type: 'color', color: c })} />

@@ -6,4 +6,4 @@
 - [x] 3 Start, Fotoauswahl, Editor, Formate, Vorlagen
 - [x] 4 Bearbeiten, Filter, Text, Export, PWA, Tutorial
 - [x] 5 End-to-End-Tests, Screenshots, Feinschliff
-- [ ] 6 Live-Prüfung, README, Bericht, Abnahme
+- [x] 6 Live-Prüfung, README, Bericht, Abnahme

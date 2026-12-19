@@ -20,13 +20,19 @@ export function InstallSteps() {
 
 export function Home({ onNew, onOpen, onSettings }: { onNew(): void; onOpen(p: Project): void; onSettings(): void }) {
   const [list, setList] = useState<{ p: Project; url?: string }[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [menu, setMenu] = useState<Project | null>(null);
   const [view, setView] = useState<'menu' | 'rename' | 'delete'>('menu');
   const [name, setName] = useState('');
   const [hint, setHint] = useState(isIos() && !isStandalone() && !flag.get('installHint'));
 
   const load = async () => {
-    const projects = await listProjects().catch(() => [] as Project[]);
+    const projects = await listProjects().catch((e) => {
+      console.warn(e);
+      return null;
+    });
+    setFailed(!projects);
+    if (!projects) return;
     const next = await Promise.all(projects.map(async (p) => {
       const blob = await getBlob(p.id, 'thumb').catch(() => undefined);
       return { p, url: blob && URL.createObjectURL(blob) };
@@ -66,6 +72,7 @@ export function Home({ onNew, onOpen, onSettings }: { onNew(): void; onOpen(p: P
             <button class="iconbtn" aria-label="Hinweis schließen" onClick={() => { flag.set('installHint'); setHint(false); }}><Icon name="close" size={20} /></button>
           </aside>
         )}
+        {failed && <p class="error" role="alert">Deine Collagen ließen sich nicht laden. Schließe die App und öffne sie erneut.</p>}
         {list && !list.length && (
           <div class="emptyhome">
             <img src={`${import.meta.env.BASE_URL}icons/icon-512.png`} alt="" width="132" height="132" />

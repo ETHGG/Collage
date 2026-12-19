@@ -54,14 +54,25 @@ export function Editor({ initial, startTool, onClose, onNotice }: { initial: Pro
     current.current = next;
     setProject(next);
   };
+  // Änderungen ohne begin() (Rad, Farbwähler, Tippen) werden nach kurzer Ruhe zu einem Schritt
+  const idle = useRef(0);
   const edit: Edit = useMemo(() => ({
     begin() {
+      if (idle.current) this.end();
       snapshot.current ??= current.current;
     },
     change(fn) {
+      if (!snapshot.current || idle.current) {
+        snapshot.current ??= current.current;
+        clearTimeout(idle.current);
+        idle.current = window.setTimeout(() => this.end(), 500);
+        future.current = [];
+      }
       apply(fn(current.current));
     },
     end() {
+      clearTimeout(idle.current);
+      idle.current = 0;
       const before = snapshot.current;
       snapshot.current = null;
       if (before && before !== current.current) {
@@ -90,21 +101,26 @@ export function Editor({ initial, startTool, onClose, onNotice }: { initial: Pro
     apply(next);
   };
 
-  // Automatisch speichern
+  // Automatisch speichern, immer nacheinander
   const dirty = useRef(false);
-  const flush = async () => {
-    if (!dirty.current) return;
-    dirty.current = false;
-    try {
-      const p = { ...current.current, updated: Date.now() };
-      await saveProject(p);
-      await saveThumbnail(p, thumbs);
-    } catch (e) {
-      console.warn(e);
-      onNotice('Speichern fehlgeschlagen. Ist der Speicher des Geräts voll?');
-    }
-  };
+  const saving = useRef(Promise.resolve());
+  const flush = () =>
+    (saving.current = saving.current.then(async () => {
+      if (!dirty.current) return;
+      dirty.current = false;
+      try {
+        const p = { ...current.current, updated: Date.now() };
+        await saveProject(p);
+        await saveThumbnail(p, thumbs);
+      } catch (e) {
+        console.warn(e);
+        dirty.current = true;
+        onNotice('Speichern fehlgeschlagen. Ist der Speicher des Geräts voll?');
+      }
+    }));
   useEffect(() => {
+    // Bloßes Öffnen ändert nichts
+    if (project === initial) return;
     dirty.current = true;
     const t = setTimeout(flush, 600);
     return () => clearTimeout(t);
@@ -193,7 +209,7 @@ export function Editor({ initial, startTool, onClose, onNotice }: { initial: Pro
         ...p,
         edited: true,
         photos: p.photos.map((x) => (x.id === target.photo ? info! : x)),
-        tree: mapLeaves(p.tree, (l) => (l.id === target.id ? { ...l, photo: info!.id, crop: newCrop(info), adjust: newAdjust() } : l)),
+        tree: mapLeaves(p.tree, (l) => (l.photo === target.photo ? { ...l, photo: info!.id, crop: newCrop(info), adjust: newAdjust() } : l)),
         look: bg.type === 'blur' && bg.photo === target.photo ? { ...p.look, background: { type: 'blur', photo: info!.id } } : p.look,
       });
     }));
@@ -291,9 +307,9 @@ export function Editor({ initial, startTool, onClose, onNotice }: { initial: Pro
                 onAdd={add}
               />
             )}
-            {tool === 'format' && <FormatPanel project={project} thumbs={thumbs} version={version} onPick={(p) => commit({ ...p, look: project.look })} />}
+            {tool === 'format' && <FormatPanel project={project} thumbs={thumbs} version={version} onPick={(p) => commit({ ...current.current, format: p.format, tree: p.tree })} />}
             {tool === 'frame' && <FramePanel project={project} edit={edit} urls={urls} />}
-            {tool === 'filter' && <FilterPanel project={project} edit={edit} thumbs={thumbs} version={version} selected={selected} />}
+            {tool === 'filter' && <FilterPanel previews={previews} project={project} edit={edit} thumbs={thumbs} version={version} selected={selected} />}
             {tool === 'text' && <TextPanel project={project} edit={edit} selected={selectedText} onSelect={setSelectedText} />}
           </section>
         ) : null}
@@ -301,7 +317,7 @@ export function Editor({ initial, startTool, onClose, onNotice }: { initial: Pro
         {project.mode === 'random' && !showCellPanel && (!tool || tool === 'layout' || tool === 'format') && (
           <div class="mixrow">
             {bubble('mix')}
-            <button class="btn wide" data-testid="shuffle" onClick={() => commit(remix(project))}><Icon name="shuffle" size={22} />Neu mischen</button>
+            <button class="btn wide" data-testid="shuffle" disabled={all.every((l) => l.pinned)} onClick={() => commit(remix(project))}><Icon name="shuffle" size={22} />Neu mischen</button>
           </div>
         )}
 

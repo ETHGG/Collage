@@ -241,6 +241,7 @@ export function assign(tree: Node, photos: PhotoInfo[], w: number, h: number, ke
   const free = cells.filter((c) => !keep(c.leaf)).sort((a, b) => a.rect.w / a.rect.h - b.rect.w / b.rect.h);
   const list = photos.filter((p) => !kept.has(p.id)).sort((a, b) => photoAspect(a) - photoAspect(b));
   const map = new Map<string, PhotoInfo>();
+  const adjustOf = new Map(cells.map((c) => [c.leaf.photo, c.leaf.adjust]));
   free.forEach((c, i) => {
     if (list[i]) map.set(c.leaf.id, list[i]!);
   });
@@ -249,7 +250,7 @@ export function assign(tree: Node, photos: PhotoInfo[], w: number, h: number, ke
     if (keep(n)) return n;
     const p = map.get(n.id);
     if (p?.id === n.photo) return n;
-    return { ...n, photo: p?.id ?? null, crop: { zoom: 1, fx: p?.fx ?? 0.5, fy: p?.fy ?? 0.45, rot: 0, flip: false }, adjust: n.adjust ?? newAdjust() };
+    return { ...n, photo: p?.id ?? null, crop: { zoom: 1, fx: p?.fx ?? 0.5, fy: p?.fy ?? 0.45, rot: 0, flip: false }, adjust: adjustOf.get(p?.id ?? null) ?? newAdjust() };
   };
   return walk(tree);
 }

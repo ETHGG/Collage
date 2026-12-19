@@ -91,7 +91,8 @@ export function mapLeaves(tree: Node, fn: (l: Leaf) => Leaf): Node {
 /** Fügt ein weiteres Foto ein, indem die größte Zelle geteilt wird. */
 export function addLeaf(tree: Node, added: Leaf, width: number, height: number): Node {
   const { cells } = layoutRects(tree, width, height);
-  const big = cells.reduce((a, b) => (b.rect.w * b.rect.h > a.rect.w * a.rect.h ? b : a));
+  const open = cells.filter((c) => !c.leaf.pinned);
+  const big = (open.length ? open : cells).reduce((a, b) => (b.rect.w * b.rect.h > a.rect.w * a.rect.h ? b : a));
   const dir = big.rect.w > big.rect.h ? 'row' : 'col';
   const walk = (n: Node): Node =>
     n.t === 'leaf' ? (n.id === big.leaf.id ? split(dir, [n, added]) : n) : { ...n, kids: n.kids.map(walk) };

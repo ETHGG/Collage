@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: 'e2e',
   timeout: 90_000,
   fullyParallel: true,
+  retries: process.env.CI ? 1 : 0,
   workers: 3,
   reporter: 'list',
   use: { ...devices['iPhone 13'], baseURL: live ?? 'http://localhost:4173/Collage/', locale: 'de-DE' },
