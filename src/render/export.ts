@@ -1,12 +1,13 @@
 import { layoutRects } from '../layout/tree.ts';
 import type { Format, Project } from '../model/types.ts';
+import { isLowMemory } from '../platform.ts';
 import { canvas, decode, free, toBlob, type Decoded } from '../media/import.ts';
 import { getBlob } from '../store/db.ts';
 import { drawBackground, drawCell, drawText, FONTS, radiusPx, visibleRegion } from './draw.ts';
 import { filterCanvas, isNeutral } from './filters.ts';
 
 /** Sicher unter der iOS-Grenze von 16.777.216 Pixeln je Canvas. */
-export const MAX_PIXELS = 16_000_000;
+export const MAX_PIXELS = isLowMemory ? 9_000_000 : 16_000_000;
 
 export type SizeKey = 'standard' | 'large' | 'max';
 

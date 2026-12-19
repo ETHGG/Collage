@@ -5,7 +5,9 @@ import { applyUpdate, onUpdate } from '../pwa/register.ts';
 import { saveProject } from '../store/db.ts';
 import { flag, pickFiles, Sheet } from './common.tsx';
 import { Editor } from './Editor.tsx';
-import { Home, InstallSteps, isStandalone } from './Home.tsx';
+import { Home, InstallSteps } from './Home.tsx';
+import { isStandalone } from '../platform.ts';
+import { useInstall } from '../pwa/install.ts';
 import { Icon } from './icons.tsx';
 import { createProject, saveThumbnail } from './project.ts';
 import { Tutorial } from './Tutorial.tsx';
@@ -18,6 +20,7 @@ export function App() {
   const [progress, setProgress] = useState<[number, number] | null>(null);
   const [notice, setNotice] = useState('');
   const [update, setUpdate] = useState(false);
+  const install = useInstall();
 
   useEffect(() => onUpdate(() => setUpdate(true)), []);
   useEffect(() => {
@@ -77,7 +80,7 @@ export function App() {
           <div class="menu">
             <button data-testid="show-tutorial" onClick={() => { setSheet(null); setTutorial(true); }}><Icon name="reset" />Einführung ansehen</button>
             <button onClick={() => { flag.set('coach', false); setSheet(null); setNotice('Die Hinweise erscheinen beim nächsten Öffnen wieder.'); }}><Icon name="check" />Hinweise erneut zeigen</button>
-            {!isStandalone() && <button onClick={() => setSheet('install')}><Icon name="addHome" />Als App installieren</button>}
+            {!isStandalone() && <button onClick={() => (install ? (setSheet(null), void install()) : setSheet('install'))}><Icon name="addHome" />Als App installieren</button>}
           </div>
           <p class="hint">Alles passiert auf diesem Gerät. Deine Fotos werden nirgends hochgeladen, es gibt kein Tracking.</p>
         </Sheet>

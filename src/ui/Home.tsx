@@ -4,16 +4,24 @@ import type { Project } from '../model/types.ts';
 import { deleteProject, getBlob, listProjects, putBlob, saveProject } from '../store/db.ts';
 import { flag, Sheet } from './common.tsx';
 import { Icon } from './icons.tsx';
-
-export const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-export const isStandalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+import { isIos, isIosSafari, isStandalone } from '../platform.ts';
+import { useInstall } from '../pwa/install.ts';
 
 export function InstallSteps() {
   return (
     <ol class="steps">
-      <li><Icon name="share" />Tippe in Safari auf „Teilen“.</li>
-      <li><Icon name="addHome" />Wähle „Zum Home-Bildschirm“.</li>
-      <li><Icon name="check" />Tippe auf „Hinzufügen“.</li>
+      {isIos ? (
+        <>
+          <li><Icon name="share" />Tippe in Safari auf „Teilen“.</li>
+          <li><Icon name="addHome" />Wähle „Zum Home-Bildschirm“.</li>
+        </>
+      ) : (
+        <>
+          <li><Icon name="more" />Öffne das Menü deines Browsers.</li>
+          <li><Icon name="addHome" />Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>
+        </>
+      )}
+      <li><Icon name="check" />Tippe auf „Hinzufügen“ oder „Installieren“.</li>
     </ol>
   );
 }
@@ -24,7 +32,8 @@ export function Home({ onNew, onOpen, onSettings }: { onNew(): void; onOpen(p: P
   const [menu, setMenu] = useState<Project | null>(null);
   const [view, setView] = useState<'menu' | 'rename' | 'delete'>('menu');
   const [name, setName] = useState('');
-  const [hint, setHint] = useState(isIos() && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent) && !isStandalone() && !flag.get('installHint'));
+  const [hint, setHint] = useState(!isStandalone() && !flag.get('installHint'));
+  const install = useInstall();
 
   const load = async () => {
     const projects = await listProjects().catch((e) => {
@@ -63,11 +72,15 @@ export function Home({ onNew, onOpen, onSettings }: { onNew(): void; onOpen(p: P
         <button class="iconbtn" aria-label="Einstellungen" data-testid="settings" onClick={onSettings}><Icon name="settings" /></button>
       </header>
       <main>
-        {hint && (
+        {hint && (isIosSafari || install) && (
           <aside class="install" data-testid="install-hint">
             <div>
               <strong>Als App installieren</strong>
-              <p>Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.</p>
+              {install ? (
+                <button class="btn small" data-testid="install" onClick={install}>App installieren</button>
+              ) : (
+                <p>Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.</p>
+              )}
             </div>
             <button class="iconbtn" aria-label="Hinweis schließen" onClick={() => { flag.set('installHint'); setHint(false); }}><Icon name="close" size={20} /></button>
           </aside>

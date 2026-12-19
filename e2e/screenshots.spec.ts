@@ -2,9 +2,24 @@
 import { create, makePhotos, start, TALL, test, WIDE } from './helpers.ts';
 
 test.skip(!process.env.SHOTS, 'nur auf Wunsch');
+// Die README-Bilder kommen vom iPhone; vom Tablet entstehen zwei eigene
+test.beforeEach(({}, info) => test.skip(info.project.name === 'android'));
+
+test('Bildschirmfotos Tablet', async ({ page }) => {
+  test.skip(test.info().project.name !== 'ipad');
+  await start(page);
+  await create(page, 'random', await makePhotos(page, [TALL, WIDE, TALL, WIDE, WIDE, TALL, TALL]));
+  await page.getByTestId('tool-format').click();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'docs/screenshots/18-tablet-hoch.png', scale: 'css' });
+  await page.setViewportSize({ width: 1080, height: 810 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'docs/screenshots/19-tablet-quer.png', scale: 'css' });
+});
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`Bildschirmfotos ${scheme}`, async ({ page }) => {
+    test.skip(test.info().project.name !== 'iphone');
     test.setTimeout(180_000);
     await page.emulateMedia({ colorScheme: scheme });
     const shot = async (name: string) => {

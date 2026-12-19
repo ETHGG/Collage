@@ -7,7 +7,7 @@
   "start_url": "/Collage/",
   "scope": "/Collage/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#fbfbfa",
   "theme_color": "#fbfbfa",
   "icons": [

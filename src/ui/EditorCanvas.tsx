@@ -3,6 +3,7 @@ import { layoutRects, moveDivider, type Rect } from '../layout/tree.ts';
 import type { Leaf, Project } from '../model/types.ts';
 import { Previews } from '../media/cache.ts';
 import { drawCell, drawProject, radiusPx, textBounds, visibleRegion } from '../render/draw.ts';
+import { isLowMemory } from '../platform.ts';
 import { Icon } from './icons.tsx';
 
 export interface Edit {
@@ -69,7 +70,7 @@ export function EditorCanvas(props: Props) {
     const c = canvasRef.current!;
     if (!W || !H) return;
     const frame = requestAnimationFrame(() => {
-      const dpr = Math.min(2, devicePixelRatio || 1);
+      const dpr = Math.min(isLowMemory ? 1.5 : 2, devicePixelRatio || 1);
       if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
         c.width = Math.round(W * dpr);
         c.height = Math.round(H * dpr);

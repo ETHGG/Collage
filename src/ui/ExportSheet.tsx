@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Project } from '../model/types.ts';
 import { exportSize, renderExport, type SizeKey } from '../render/export.ts';
 import { Segmented, Sheet, Slider } from './common.tsx';
-import { isIos } from './Home.tsx';
+import { isAndroid, isIos } from '../platform.ts';
+import { useBack } from './back.ts';
 import { Icon } from './icons.tsx';
 
 export function ExportSheet({ project, onClose }: { project: Project; onClose(): void }) {
@@ -14,6 +15,7 @@ export function ExportSheet({ project, onClose }: { project: Project; onClose():
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const job = useRef(0);
+  useBack(saving, () => setSaving(false));
   const dim = exportSize(project.format, size);
 
   const reset = () => {
@@ -58,12 +60,13 @@ export function ExportSheet({ project, onClose }: { project: Project; onClose():
         <>
           <img class="result" data-testid="export-result" src={result.url} alt="Fertige Collage" />
           <p class="hint">{dim.w} × {dim.h} Pixel, {(result.file.size / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB</p>
-          {isIos() ? (
+          {isIos ? (
             // Web-Apps dürfen nicht selbst in die Fotos-App schreiben: das geht nur über langes Drücken auf das Bild
             <button class="btn wide" data-testid="save" onClick={() => setSaving(true)}><Icon name="download" size={20} />In Fotos sichern</button>
           ) : (
-            <a class="btn wide" data-testid="download" href={result.url} download={result.file.name}><Icon name="download" size={20} />Herunterladen</a>
+            <a class="btn wide" data-testid="download" href={result.url} download={result.file.name}><Icon name="download" size={20} />{isAndroid ? 'In Fotos sichern' : 'Herunterladen'}</a>
           )}
+          {isAndroid && <p class="hint">Das Bild liegt danach unter „Downloads“ und in deiner Galerie.</p>}
           {canShare && <button class="btn wide secondary" data-testid="share" onClick={share}><Icon name="share" size={20} />Teilen</button>}
           <button class="btn wide plain" onClick={reset}>Andere Einstellungen</button>
         </>

@@ -6,6 +6,7 @@ import { Previews } from '../media/cache.ts';
 import { importPhotos } from '../media/import.ts';
 import { loadFonts } from '../render/export.ts';
 import { getBlob, saveProject } from '../store/db.ts';
+import { useBack } from './back.ts';
 import { flag, pickFiles, Slider } from './common.tsx';
 import { EditorCanvas, type Edit } from './EditorCanvas.tsx';
 import { ExportSheet } from './ExportSheet.tsx';
@@ -254,6 +255,11 @@ export function Editor({ initial, startTool, onClose, onNotice }: { initial: Pro
   };
 
   const showCellPanel = sel && tool !== 'filter';
+
+  // Zurück-Taste: erst Auswahl bzw. Werkzeug schließen, dann zur Übersicht
+  useBack(true, () => void close());
+  useBack(!!tool, () => setTool(null));
+  useBack(!!selected, () => setSelected(null));
 
   return (
     <div class="editor">

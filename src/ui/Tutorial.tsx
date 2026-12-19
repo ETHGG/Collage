@@ -1,4 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
+import { useBack } from './back.ts';
 
 const base = import.meta.env.BASE_URL;
 
@@ -41,6 +42,7 @@ const PAGES = [
 
 export function Tutorial({ onDone }: { onDone(): void }) {
   const [page, setPage] = useState(0);
+  useBack(true, onDone);
   const track = useRef<HTMLDivElement>(null);
   // Während des Gleitens zählt das Ziel, damit schnelles Tippen weiterblättert
   const target = useRef<number | null>(null);

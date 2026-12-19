@@ -1,5 +1,6 @@
 import type { PhotoInfo } from '../model/types.ts';
 import { uid } from '../layout/tree.ts';
+import { isLowMemory } from '../platform.ts';
 import { putBlob } from '../store/db.ts';
 
 export interface Decoded { src: CanvasImageSource; w: number; h: number; close(): void }
@@ -108,7 +109,7 @@ export async function importPhoto(file: Blob, previewMax: number): Promise<Photo
   }
 }
 
-export const previewSize = (count: number) => (count <= 9 ? 1400 : count <= 16 ? 1100 : 850);
+export const previewSize = (count: number) => Math.round((count <= 9 ? 1400 : count <= 16 ? 1100 : 850) * (isLowMemory ? 0.75 : 1));
 
 export async function importPhotos(files: File[], total: number, onProgress: (done: number) => void) {
   const photos: PhotoInfo[] = [];

@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { useBack } from './back.ts';
 import { Icon } from './icons.tsx';
 
 export const flag = {
@@ -21,6 +22,7 @@ export const flag = {
 
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ComponentChildren }) {
   const ref = useRef<HTMLDivElement>(null);
+  useBack(true, onClose);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     ref.current?.focus();

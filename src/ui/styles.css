@@ -14,7 +14,7 @@
   }
 }
 /* Dynamic Type: iOS überträgt die Systemschriftgröße auf -apple-system-body */
-html { font: 100% -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+html { font: 100% -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, Roboto, "Segoe UI", sans-serif; }
 @supports (font: -apple-system-body) { html { font: -apple-system-body; } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -182,6 +182,25 @@ img.art { border-radius: 44px; width: 180px; height: 180px; object-fit: contain;
   .sheet { border-radius: 22px; margin-bottom: 24px; }
   .backdrop { align-items: center; }
   .sheet { margin-bottom: 0; }
+}
+/* Tablets (iPad und Android), hoch und quer: mehr auf einen Blick */
+@media (min-width: 700px) and (min-height: 600px) {
+  .home { max-width: 1040px; }
+  .home main { padding-inline: 32px; }
+  .bar.large { padding-inline: 32px 24px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px 24px; }
+  .panel { max-width: 720px; padding-inline: 24px; }
+  .panel .strip, .panel .chips { flex-wrap: wrap; justify-content: center; overflow: visible; }
+  .tool { min-width: 84px; font-size: 0.8rem; }
+  .backdrop { align-items: center; padding: 24px; }
+  .sheet { border-radius: 22px; }
+  .coach { font-size: 0.95rem; }
+  .pages h2 { font-size: 1.9rem; }
+  .art, img.art { width: 260px; height: 260px; }
+}
+/* Schmale Seitenleiste: alle fünf Werkzeuge müssen hineinpassen */
+@media (min-width: 860px) {
+  .tool { min-width: 0; flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

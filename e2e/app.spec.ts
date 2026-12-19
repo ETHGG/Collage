@@ -6,7 +6,7 @@ test('Einführung erscheint einmal und lässt sich erneut aufrufen', async ({ pa
   await expect(page.getByRole('heading', { name: 'Sichern' })).toBeInViewport();
   await page.getByTestId('tutorial-next').click();
   await expect(page.getByRole('dialog', { name: 'Einführung' })).toHaveCount(0);
-  await expect(page.getByTestId('install-hint')).toBeVisible();
+  await expect(page.getByTestId('install-hint')).toHaveCount(test.info().project.name === 'iphone' ? 1 : 0);
   await page.reload();
   await expect(page.getByRole('dialog', { name: 'Einführung' })).toHaveCount(0);
   await page.getByTestId('settings').click();
@@ -173,7 +173,7 @@ test('Rahmen, Filter und Text wirken auf das Bild', async ({ page }) => {
   await changes(() => page.getByRole('button', { name: 'Handschrift' }).click());
 });
 
-test('Export liefert JPG und PNG in voller Größe', async ({ page }) => {
+test('Export liefert JPG und PNG in voller Größe', async ({ page, isMobile, userAgent }) => {
   await start(page);
   await create(page, 'random', await makePhotos(page, [TALL, WIDE, TALL, WIDE, TALL]));
   await page.getByTestId('export').click();
@@ -190,14 +190,23 @@ test('Export liefert JPG und PNG in voller Größe', async ({ page }) => {
   let m = await measure();
   expect([m.w, m.h]).toEqual([1080, 1350]);
   expect(m.colors).toBeGreaterThan(30);
-  // iPhone: kein Ablegen in „Dateien“, sondern das Bild zum Gedrückthalten
-  await expect(page.getByTestId('download')).toHaveCount(0);
-  await page.getByTestId('save').click();
-  await expect(page.getByTestId('save-image')).toBeInViewport();
-  const box = (await page.getByRole('dialog', { name: 'In Fotos sichern' }).boundingBox())!;
-  expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, 390, 664]);
-  await page.getByRole('button', { name: 'Fertig', exact: true }).click();
-  await expect(page.getByTestId('save-image')).toHaveCount(0);
+  if (userAgent!.includes('iPhone')) {
+    // iPhone: kein Ablegen in „Dateien“, sondern das Bild zum Gedrückthalten
+    await expect(page.getByTestId('download')).toHaveCount(0);
+    await page.getByTestId('save').click();
+    await expect(page.getByTestId('save-image')).toBeInViewport();
+    const box = (await page.getByRole('dialog', { name: 'In Fotos sichern' }).boundingBox())!;
+    expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, 390, 664]);
+    await page.getByRole('button', { name: 'Fertig', exact: true }).click();
+    await expect(page.getByTestId('save-image')).toHaveCount(0);
+  } else {
+    // Android: ein Tipp speichert die Datei
+    expect(isMobile).toBe(true);
+    await expect(page.getByTestId('download')).toHaveText('In Fotos sichern');
+    const download = page.waitForEvent('download');
+    await page.getByTestId('download').click();
+    expect((await download).suggestedFilename()).toMatch(/\.jpg$/);
+  }
   await page.getByRole('button', { name: 'Andere Einstellungen' }).click();
   await page.getByRole('radio', { name: 'PNG' }).click();
   await page.getByRole('radio', { name: 'Maximal' }).click();
@@ -324,6 +333,7 @@ test.describe('am Computer', () => {
   test.use({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Safari/605.1.15', hasTouch: false });
 
   test('lädt „Herunterladen“ die Datei', async ({ page }) => {
+    test.skip(test.info().project.name !== 'iphone');
     await start(page);
     await create(page, 'random', await makePhotos(page, [TALL, WIDE]));
     await page.getByTestId('export').click();

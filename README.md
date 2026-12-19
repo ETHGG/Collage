@@ -24,12 +24,24 @@ Schöne Fotocollagen fürs iPhone. Läuft komplett im Browser: Fotos verlassen d
 
 Die installierte App hat einen eigenen Speicher, getrennt von Safari.
 
+## Android, iPad und Computer
+
+Die App erkennt das Gerät und passt sich an:
+
+- **Android:** Knopf „App installieren“, „In Fotos sichern“ speichert mit einem Tipp (Downloads und Galerie), bei wenig Arbeitsspeicher kleinere Vorschaubilder und Exporte.
+- **Tablets:** eigene Ansicht mit allen Formaten und Vorlagen auf einen Blick, im Querformat mit Seitenleiste.
+- **Zurück-Taste:** schließt erst Fenster und Werkzeuge, dann geht es zur Übersicht.
+
 ## Bildschirmfotos
 
 | Start | Editor | Format | Sichern |
 |---|---|---|---|
 | ![Start](docs/screenshots/16-start-light.png) | ![Editor](docs/screenshots/06-editor-light.png) | ![Format](docs/screenshots/08-format-light.png) | ![Sichern](docs/screenshots/14-fertig-light.png) |
 | ![Start dunkel](docs/screenshots/16-start-dark.png) | ![Editor dunkel](docs/screenshots/06-editor-dark.png) | ![Filter](docs/screenshots/10-filter-dark.png) | ![Text](docs/screenshots/11-text-dark.png) |
+
+| Tablet hoch | Tablet quer |
+|---|---|
+| ![Tablet hoch](docs/screenshots/18-tablet-hoch.png) | ![Tablet quer](docs/screenshots/19-tablet-quer.png) |
 
 Alle Bildschirme (hell und dunkel) liegen unter [docs/screenshots](docs/screenshots).
 
@@ -45,7 +57,7 @@ In Blender gerendert: `design/icon/build_icon.py` (Skript), `icon.blend`, Origin
 npm ci
 npm run dev                      # Entwicklung
 npm test                         # Layout-Tests (Vitest)
-npm run build && npm run e2e     # Ablauftests in WebKit, „iPhone 13“
+npm run build && npm run e2e     # Ablauftests: iPhone 13, Pixel 7, iPad
 SHOTS=1 npx playwright test screenshots
 node scripts/splash.mjs          # Startbilder neu erzeugen
 ```

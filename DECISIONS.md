@@ -16,3 +16,6 @@
 - Export erst rendern, dann eigene Knöpfe (iOS verlangt für das Teilen-Menü einen frischen Fingertipp). Auf Wunsch getrennt: „In Fotos sichern“ zeigt das Bild zum Gedrückthalten (Web-Apps können nicht direkt in Fotos schreiben), „Teilen“ öffnet das Teilen-Menü. „Herunterladen“ gibt es nur außerhalb von iOS.
 - Die Nutzungsseite von claude.ai war nicht lesbar (gesperrt); stattdessen nach jeder Phase committet und gepusht.
 - Fotos und Vorschaubilder liegen als ArrayBuffer in IndexedDB (verlässlicher als Blobs in Safari).
+- Geräteerkennung an einer Stelle (`src/platform.ts`). iPhone bleibt bei Speichern und Tempo unverändert.
+- Wenig Speicher wird nur erkannt, wo der Browser es meldet (`deviceMemory`, Chrome): dann Vorschaubilder 75 %, Export höchstens 9 Megapixel.
+- Zurück-Taste über Verlaufseinträge je offener Ebene (`src/ui/back.ts`).
