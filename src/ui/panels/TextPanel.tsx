@@ -6,6 +6,12 @@ import type { Edit } from '../EditorCanvas.tsx';
 import { Icon } from '../icons.tsx';
 import { COLORS } from './FramePanel.tsx';
 
+const ALIGN = {
+  left: { label: 'linksbündig', icon: 'alignLeft', next: 'center' },
+  center: { label: 'zentriert', icon: 'alignCenter', next: 'right' },
+  right: { label: 'rechtsbündig', icon: 'alignRight', next: 'left' },
+} as const;
+
 interface Props { project: Project; edit: Edit; selected: string | null; onSelect(id: string | null): void }
 
 export function TextPanel({ project, edit, selected, onSelect }: Props) {
@@ -37,13 +43,11 @@ export function TextPanel({ project, edit, selected, onSelect }: Props) {
         <button class="iconbtn" aria-label="Fertig" onClick={() => onSelect(null)}><Icon name="check" /></button>
       </div>
       <div class="strip chips">
+        <button class="chip" aria-label={`Ausrichtung: ${ALIGN[item.align].label}`} onClick={() => commit(patch({ align: ALIGN[item.align].next }))}>
+          <Icon name={ALIGN[item.align].icon} size={20} />
+        </button>
         {FONTS.map((f) => (
           <button class="chip" style={{ fontFamily: `"${f.css}"`, fontWeight: f.weight }} aria-pressed={item.font === f.id} onClick={() => commit(patch({ font: f.id }))}>{f.label}</button>
-        ))}
-        {(['left', 'center', 'right'] as const).map((a) => (
-          <button class="chip" aria-label={{ left: 'Linksbündig', center: 'Zentriert', right: 'Rechtsbündig' }[a]} aria-pressed={item.align === a} onClick={() => commit(patch({ align: a }))}>
-            <Icon name={{ left: 'alignLeft', center: 'alignCenter', right: 'alignRight' }[a]} size={20} />
-          </button>
         ))}
       </div>
       <div class="strip swatches">

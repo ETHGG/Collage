@@ -25,7 +25,8 @@ export function createProject(photos: PhotoInfo[], mode: 'random' | 'manual'): P
   const now = Date.now();
   const tree = generate(photos, { ...dims(format), style: mode === 'manual' ? 'grid' : 'auto', seed, gap: look.gap, margin: look.margin }).tree;
   const date = new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
-  return { schema: 1, id: uid(), name: `Collage vom ${date}`, mode, format, style: 'auto', seed, edited: false, tree, photos, look, texts: [], created: now, updated: now };
+  // Kurz halten, damit der Name in der Übersicht nicht abgeschnitten wird
+  return { schema: 1, id: uid(), name: date, mode, format, style: 'auto', seed, edited: false, tree, photos, look, texts: [], created: now, updated: now };
 }
 
 export function remix(p: Project, style: Style = p.style): Project {
