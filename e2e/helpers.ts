@@ -51,6 +51,12 @@ export async function makePhotos(page: Page, sizes: [number, number][]) {
   return data.map((b, i) => ({ name: `foto${i + 1}.jpg`, mimeType: 'image/jpeg', buffer: Buffer.from(b, 'base64') }));
 }
 
+/** Lädt neu, nachdem die App ihren Verlauf für die Zurück-Taste aufgeräumt hat. */
+export async function reload(page: Page) {
+  await page.waitForFunction(() => !history.state?.depth);
+  await page.reload();
+}
+
 export const TALL: [number, number] = [900, 1200];
 export const WIDE: [number, number] = [1200, 900];
 

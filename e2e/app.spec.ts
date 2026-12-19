@@ -1,4 +1,4 @@
-import { cells, create, expect, makePhotos, signature, start, TALL, test, WIDE } from './helpers.ts';
+import { cells, create, expect, makePhotos, reload, signature, start, TALL, test, WIDE } from './helpers.ts';
 
 test('Einführung erscheint einmal und lässt sich erneut aufrufen', async ({ page }) => {
   await start(page, { skipIntro: false });
@@ -7,7 +7,7 @@ test('Einführung erscheint einmal und lässt sich erneut aufrufen', async ({ pa
   await page.getByTestId('tutorial-next').click();
   await expect(page.getByRole('dialog', { name: 'Einführung' })).toHaveCount(0);
   await expect(page.getByTestId('install-hint')).toHaveCount(test.info().project.name === 'iphone' ? 1 : 0);
-  await page.reload();
+  await reload(page);
   await expect(page.getByRole('dialog', { name: 'Einführung' })).toHaveCount(0);
   await page.getByTestId('settings').click();
   await page.getByTestId('show-tutorial').click();
@@ -231,7 +231,7 @@ test('Projekte werden gespeichert, umbenannt, dupliziert und gelöscht', async (
   await start(page);
   await create(page, 'random', await makePhotos(page, [TALL, WIDE, TALL]));
   await page.getByTestId('back').click();
-  await page.reload();
+  await reload(page);
   await expect(page.getByTestId('project')).toHaveCount(1);
   const menu = () => page.getByRole('button', { name: /^Optionen für/ }).first().click();
   await menu();
