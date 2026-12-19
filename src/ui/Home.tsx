@@ -24,7 +24,7 @@ export function Home({ onNew, onOpen, onSettings }: { onNew(): void; onOpen(p: P
   const [menu, setMenu] = useState<Project | null>(null);
   const [view, setView] = useState<'menu' | 'rename' | 'delete'>('menu');
   const [name, setName] = useState('');
-  const [hint, setHint] = useState(isIos() && !isStandalone() && !flag.get('installHint'));
+  const [hint, setHint] = useState(isIos() && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent) && !isStandalone() && !flag.get('installHint'));
 
   const load = async () => {
     const projects = await listProjects().catch((e) => {

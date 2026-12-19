@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { assign } from '../../layout/generate.ts';
 import { parseTemplate, templatesFor } from '../../layout/templates.ts';
+import { leaves } from '../../layout/tree.ts';
 import type { Project, Style } from '../../model/types.ts';
 import { Previews } from '../../media/cache.ts';
 import { drawProject } from '../../render/draw.ts';
@@ -40,7 +41,7 @@ export function LayoutPanel({ project, thumbs, version, onStyle, onTemplate, onA
     <>
       <div class="chips" role="group" aria-label="Zufallsstil">
         {STYLES.map(([id, label]) => (
-          <button class="chip" aria-pressed={project.mode === 'random' && project.style === id} onClick={() => onStyle(id)}>{label}</button>
+          <button class="chip" aria-pressed={project.mode === 'random' && project.style === id && !leaves(project.tree).some((l) => l.pinned)} onClick={() => onStyle(id)}>{label}</button>
         ))}
       </div>
       <div class="strip" role="group" aria-label="Vorlagen">

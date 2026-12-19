@@ -15,14 +15,15 @@ Siehe [DECISIONS.md](DECISIONS.md). Kern: ein Schnittbaum für alle Layouts; Bä
 ## Prüfung
 - 14 Layout-Tests (Orientierung, Beschnitt ≤ 25 % bei 4–30 Fotos in allen Formaten, lückenlos, ohne Überlappung, Vielfalt, Pins).
 - 14 Ablauftests in Playwright-WebKit (iPhone 13), lokal, in der CI und gegen die Live-Adresse.
-- Ein Ablauftest (Hinweisblasen) hing einmal; in 60 Wiederholungen danach nicht wieder.
-- Code-Abnahme durch einen zweiten Durchgang; die acht Befunde sind behoben.
+- Ein Ablauftest (Hinweisblasen) hing einmal in einem Gesamtlauf. Danach wurde er rund zehnmal wiederholt (einzeln und im Gesamtlauf), ohne erneut zu hängen. Die Ursache ist offen; die CI wiederholt Fehlschläge einmal.
+- Code-Abnahme durch einen zweiten Durchgang; die acht Befunde sind behoben, bis auf zwei bewusst belassene Punkte (siehe Grenzen).
 
 ## Bekannte Grenzen
 - **Nicht auf einem echten iPhone geprüft.** Playwright-WebKit hat weder das iOS-Teilen-Menü noch die iOS-Speichergrenzen, Fotoauswahl oder HEIC.
 - HEIC öffnet nur, wo der Browser es kann (Safari ja, Chrome nein). iOS wandelt bei der Auswahl meist selbst in JPEG um.
 - Bei 2–3 Fotos in extremen Formaten (z. B. zwei Querformate in 9:16) ist mehr als 25 % Beschnitt nicht vermeidbar.
-- Mit angepinnten Fotos bestimmt der gewählte Stil die freien Bereiche nicht.
+- Mit angepinnten Fotos bestimmt der gewählte Stil die freien Bereiche nicht (kein Stil wird dann als aktiv gezeigt).
+- Trennlinien lassen sich auch im Zufallsmodus ohne sichtbare Griffe ziehen; danach gilt die Collage als bearbeitet und wird beim Formatwechsel angepasst statt neu gemischt.
 - Gesichtserkennung nur, wo es `FaceDetector` gibt (Safari nicht); sonst Kanten-Schwerpunkt.
 - Projekte liegen nur auf dem Gerät. Safari kann Webdaten nach längerer Nichtnutzung löschen; installiert ist das unwahrscheinlicher.
 - Safari und Homescreen-App haben getrennte Speicher.
