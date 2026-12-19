@@ -26,7 +26,9 @@ export async function registerServiceWorker() {
     const base = import.meta.env.BASE_URL;
     const reg = await navigator.serviceWorker.register(`${base}sw.js`, { scope: base, updateViaCache: 'none' });
     const offer = (sw: ServiceWorker | null) => {
-      if (!sw || !navigator.serviceWorker.controller) return;
+      // Nur ein echtes Update: die neue Fassung wartet neben einer bereits aktiven.
+      // Beim allerersten Start gibt es keine zweite (WebKit meldet Ereignisse dabei teils verspätet).
+      if (!sw || reg.waiting !== sw || !reg.active || reg.active === sw) return;
       waiting = sw;
       listener?.();
     };

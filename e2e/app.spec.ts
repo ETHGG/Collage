@@ -292,3 +292,10 @@ test('Tipp am Zellrand wählt das Foto, schnelles Zurück speichert ein echtes V
   });
   expect(await colors()).toBeGreaterThan(30);
 });
+
+test('Beim ersten Start erscheint kein Update-Hinweis', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Neue Version verfügbar')).toHaveCount(0);
+});

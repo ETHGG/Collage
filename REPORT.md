@@ -15,7 +15,8 @@ Siehe [DECISIONS.md](DECISIONS.md). Kern: ein Schnittbaum für alle Layouts; Bä
 ## Prüfung
 - 14 Layout-Tests (Orientierung, Beschnitt ≤ 25 % bei 4–30 Fotos in allen Formaten, lückenlos, ohne Überlappung, Vielfalt, Pins).
 - 14 Ablauftests in Playwright-WebKit (iPhone 13), lokal, in der CI und gegen die Live-Adresse.
-- Ein Ablauftest (Hinweisblasen) hing einmal in einem Gesamtlauf. Danach wurde er rund zehnmal wiederholt (einzeln und im Gesamtlauf), ohne erneut zu hängen. Die Ursache ist offen; die CI wiederholt Fehlschläge einmal.
+- Einzelne Ablauftests hingen gelegentlich. Ursache (in der CI gefunden): „Neue Version verfügbar“ erschien fälschlich beim ersten Start und verdeckte Knöpfe. Behoben und per Test abgesichert.
+- Der Update-Hinweis selbst (zweite Version ersetzt die erste) ist nicht automatisch getestet.
 - Code-Abnahme durch einen zweiten Durchgang; die acht Befunde sind behoben, bis auf zwei bewusst belassene Punkte (siehe Grenzen).
 
 ## Bekannte Grenzen
