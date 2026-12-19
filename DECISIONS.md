@@ -13,6 +13,6 @@
 - Gelingt ein gewählter Stil mit den Fotos nicht sauber, wird auf einen ähnlichen Aufbau ausgewichen (lieber passende Zellen als starker Beschnitt).
 - App-Symbol: drei Abzüge (hoch, quer, quadratisch) auf Tannengrün, Akzentfarbe der App.
 - Filter als eigene Farbmatrix (Safari kennt `ctx.filter` nicht); während des Schiebens auf verkleinerter Fassung.
-- Export erst rendern, dann eigener Knopf „In Fotos sichern“ (iOS verlangt für das Teilen-Menü einen frischen Fingertipp).
+- Export erst rendern, dann eigene Knöpfe (iOS verlangt für das Teilen-Menü einen frischen Fingertipp). Auf Wunsch getrennt: „In Fotos sichern“ zeigt das Bild zum Gedrückthalten (Web-Apps können nicht direkt in Fotos schreiben), „Teilen“ öffnet das Teilen-Menü. „Herunterladen“ gibt es nur außerhalb von iOS.
 - Die Nutzungsseite von claude.ai war nicht lesbar (gesperrt); stattdessen nach jeder Phase committet und gepusht.
 - Fotos und Vorschaubilder liegen als ArrayBuffer in IndexedDB (verlässlicher als Blobs in Safari).

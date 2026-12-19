@@ -13,7 +13,7 @@ Schöne Fotocollagen fürs iPhone. Läuft komplett im Browser: Fotos verlassen d
 - **Formate** mit Live-Vorschau: 1:1, 4:5, 9:16, iPhone-Hintergrund, 3:4, 4:3, 2:3, 3:2, 16:9, A4 hoch und quer, eigenes Format.
 - **Gestalten:** Abstand, Rand, Ecken, Farben, weichgezeichnetes Foto, Strukturen, 11 Filter, Helligkeit/Kontrast/Sättigung, Text in vier Schriften.
 - Rückgängig/Wiederholen, automatisches Speichern, Projektübersicht.
-- **Export** als JPG oder PNG, „In Fotos sichern“ über das Teilen-Menü.
+- **Export** als JPG oder PNG. Auf dem iPhone: „In Fotos sichern“ (Bild gedrückt halten) oder „Teilen“.
 - Offline nutzbar, meldet neue Versionen.
 
 ## Auf dem iPhone installieren

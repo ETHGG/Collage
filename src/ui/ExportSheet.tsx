@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Project } from '../model/types.ts';
 import { exportSize, renderExport, type SizeKey } from '../render/export.ts';
 import { Segmented, Sheet, Slider } from './common.tsx';
+import { isIos } from './Home.tsx';
 import { Icon } from './icons.tsx';
 
 export function ExportSheet({ project, onClose }: { project: Project; onClose(): void }) {
@@ -11,12 +12,14 @@ export function ExportSheet({ project, onClose }: { project: Project; onClose():
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<{ file: File; url: string } | null>(null);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const job = useRef(0);
   const dim = exportSize(project.format, size);
 
   const reset = () => {
     job.current++;
     setProgress(null);
+    setSaving(false);
     setResult((r) => {
       if (r) URL.revokeObjectURL(r.url);
       return null;
@@ -45,7 +48,7 @@ export function ExportSheet({ project, onClose }: { project: Project; onClose():
   const canShare = !!result && !!navigator.canShare?.({ files: [result.file] });
   const share = () => {
     navigator.share({ files: [result!.file] }).catch((e) => {
-      if (e.name !== 'AbortError') setError('Teilen hat nicht geklappt. Nutze „Herunterladen“.');
+      if (e.name !== 'AbortError') setError('Teilen hat nicht geklappt. Versuche es erneut.');
     });
   };
 
@@ -55,9 +58,13 @@ export function ExportSheet({ project, onClose }: { project: Project; onClose():
         <>
           <img class="result" data-testid="export-result" src={result.url} alt="Fertige Collage" />
           <p class="hint">{dim.w} × {dim.h} Pixel, {(result.file.size / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB</p>
-          {canShare && <button class="btn wide" onClick={share}><Icon name="share" size={20} />In Fotos sichern</button>}
-          {canShare && <p class="hint">Wähle im nächsten Menü „Bild sichern“.</p>}
-          <a class={`btn wide${canShare ? ' secondary' : ''}`} data-testid="download" href={result.url} download={result.file.name}><Icon name="download" size={20} />Herunterladen</a>
+          {isIos() ? (
+            // Web-Apps dürfen nicht selbst in die Fotos-App schreiben: das geht nur über langes Drücken auf das Bild
+            <button class="btn wide" data-testid="save" onClick={() => setSaving(true)}><Icon name="download" size={20} />In Fotos sichern</button>
+          ) : (
+            <a class="btn wide" data-testid="download" href={result.url} download={result.file.name}><Icon name="download" size={20} />Herunterladen</a>
+          )}
+          {canShare && <button class="btn wide secondary" data-testid="share" onClick={share}><Icon name="share" size={20} />Teilen</button>}
           <button class="btn wide plain" onClick={reset}>Andere Einstellungen</button>
         </>
       ) : (
@@ -72,6 +79,13 @@ export function ExportSheet({ project, onClose }: { project: Project; onClose():
         </>
       )}
       {error && <p class="error" role="alert">{error}</p>}
+      {saving && result && (
+        <div class="saveview" role="dialog" aria-label="In Fotos sichern">
+          <p><b>Bild gedrückt halten</b>, dann „In Fotos sichern“ wählen.</p>
+          <img data-testid="save-image" src={result.url} alt="Fertige Collage" />
+          <button class="btn wide" onClick={() => setSaving(false)}>Fertig</button>
+        </div>
+      )}
     </Sheet>
   );
 }

@@ -190,9 +190,14 @@ test('Export liefert JPG und PNG in voller Größe', async ({ page }) => {
   let m = await measure();
   expect([m.w, m.h]).toEqual([1080, 1350]);
   expect(m.colors).toBeGreaterThan(30);
-  const download = page.waitForEvent('download');
-  await page.getByTestId('download').click();
-  expect((await download).suggestedFilename()).toMatch(/\.jpg$/);
+  // iPhone: kein Ablegen in „Dateien“, sondern das Bild zum Gedrückthalten
+  await expect(page.getByTestId('download')).toHaveCount(0);
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('save-image')).toBeInViewport();
+  const box = (await page.getByRole('dialog', { name: 'In Fotos sichern' }).boundingBox())!;
+  expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, 390, 664]);
+  await page.getByRole('button', { name: 'Fertig', exact: true }).click();
+  await expect(page.getByTestId('save-image')).toHaveCount(0);
   await page.getByRole('button', { name: 'Andere Einstellungen' }).click();
   await page.getByRole('radio', { name: 'PNG' }).click();
   await page.getByRole('radio', { name: 'Maximal' }).click();
@@ -298,4 +303,33 @@ test('Beim ersten Start erscheint kein Update-Hinweis', async ({ page }) => {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForTimeout(1500);
   await expect(page.getByText('Neue Version verfügbar')).toHaveCount(0);
+});
+
+test('„Teilen“ übergibt das Bild an das Teilen-Menü', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = async (data) => {
+      (window as any).shared = data!.files!.map((f) => `${f.type} ${f.name}`);
+    };
+  });
+  await start(page);
+  await create(page, 'random', await makePhotos(page, [TALL, WIDE]));
+  await page.getByTestId('export').click();
+  await page.getByTestId('render').click();
+  await page.getByTestId('share').click();
+  expect(await page.evaluate(() => (window as any).shared)).toEqual([expect.stringMatching(/^image\/jpeg .+\.jpg$/)]);
+});
+
+test.describe('am Computer', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Safari/605.1.15', hasTouch: false });
+
+  test('lädt „Herunterladen“ die Datei', async ({ page }) => {
+    await start(page);
+    await create(page, 'random', await makePhotos(page, [TALL, WIDE]));
+    await page.getByTestId('export').click();
+    await page.getByTestId('render').click();
+    const download = page.waitForEvent('download');
+    await page.getByTestId('download').click();
+    expect((await download).suggestedFilename()).toMatch(/\.jpg$/);
+  });
 });
