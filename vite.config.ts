@@ -15,7 +15,7 @@ function serviceWorker(): Plugin {
           const p = join(d, f);
           return statSync(p).isDirectory() ? walk(p) : [p];
         });
-      const files = walk('dist').filter((f) => !/(sw\.js|\.nojekyll|404\.html)$/.test(f)).sort();
+      const files = walk('dist').filter((f) => !/(sw\.js|\.nojekyll|404\.html|\.woff)$|splash\//.test(f)).sort();
       const hash = createHash('sha256');
       for (const f of files) hash.update(f).update(readFileSync(f));
       const list = files.map((f) => relative('dist', f).replace(/\\/g, '/')).map((f) => (f === 'index.html' ? '' : f));

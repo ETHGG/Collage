@@ -1,3 +1,14 @@
 import { render } from 'preact';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/fraunces/latin-500.css';
+import '@fontsource/caveat/latin-600.css';
+import '@fontsource/bebas-neue/latin-400.css';
+import './ui/styles.css';
+import { App } from './ui/App.tsx';
+import { registerServiceWorker } from './pwa/register.ts';
 
-render(<main style={{ font: '17px -apple-system, sans-serif', padding: '64px 24px' }}><h1>Collage</h1><p>Wird gerade gebaut.</p></main>, document.getElementById('app')!);
+// iOS ignoriert user-scalable=no; Zoom der Oberfläche trotzdem verhindern
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+render(<App />, document.getElementById('app')!);
+void registerServiceWorker();
